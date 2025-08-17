@@ -1,22 +1,33 @@
-/* Optional custom styling */
+/* Modern Design System */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --primary: #6366F1;
+    --secondary: #8B5CF6;
+    --accent: #A855F7;
+    --background: #F9FAFB;
+    --surface: #FFFFFF;
+    --text: #111827;
+    --text-secondary: #6B7280;
+    --border: #D1D5DB;
+    --border-radius: 0.5rem;
+  }
+}
+
 body {
-  background-color: #F5F7FA;
-  color: #333333;
-  font-family: 'Helvetica, Arial, sans-serif';
+  font-family: 'Inter', 'system-ui', -apple-system, sans-serif;
+  background: linear-gradient(135deg, #F9FAFB 0%, #F3F4F6 100%);
+  color: var(--text);
   margin: 0;
   padding: 0;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Georgia, serif';
-  color: #5A38FB;
+  font-family: 'Poppins', 'system-ui', -apple-system, sans-serif;
+  color: var(--primary);
+  margin: 0;
 }
 
-a {
-  color: #5A38FB;
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
-}

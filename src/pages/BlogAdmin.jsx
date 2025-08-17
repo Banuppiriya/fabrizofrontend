@@ -56,8 +56,6 @@ const BlogAdmin = () => {
       .finally(() => setLoading(false));
   };
 
-  // Collect unique categories from all articles
-  // Always include the current form.category if not in the list (for edit mode)
   const categories = Array.from(new Set([
     ...articles.map(a => a.category).filter(Boolean),
     form.category && !articles.map(a => a.category).includes(form.category) ? form.category : null
@@ -109,8 +107,7 @@ const BlogAdmin = () => {
           value={form.slug}
           onChange={handleChange}
           placeholder="Slug (e.g. fabric-selection)"
-          className="w-full p-2 border rounded"
-          required
+          className="w-full p-2 border border-gray-300 rounded mb-2"
           disabled={!!editing}
         />
         <input
@@ -118,7 +115,7 @@ const BlogAdmin = () => {
           value={form.title}
           onChange={handleChange}
           placeholder="Title"
-          className="w-full p-2 border rounded"
+          className="w-full p-2 border border-gray-300 rounded"
           required
         />
         <input
@@ -126,7 +123,7 @@ const BlogAdmin = () => {
           value={form.date}
           onChange={handleChange}
           placeholder="Date (e.g. July 30, 2024)"
-          className="w-full p-2 border rounded"
+          className="w-full p-2 border border-gray-300 rounded"
           required
         />
         <textarea
@@ -134,7 +131,7 @@ const BlogAdmin = () => {
           value={form.content}
           onChange={handleChange}
           placeholder="Content (HTML allowed)"
-          className="w-full p-2 border rounded h-32"
+          className="w-full p-2 border border-gray-300 rounded h-32"
           required
         />
         <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded">

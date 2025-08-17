@@ -1,6 +1,6 @@
-// src/pages/Order.jsx
 import React, { useEffect, useState } from 'react';
 import api from '../utils/axiosInstance';
+import CheckoutButton from '../components/CheckoutButton';
 
 const Order = () => {
   const [orders, setOrders] = useState([]);
@@ -23,20 +23,20 @@ const Order = () => {
     fetchOrders();
   }, []);
 
-const handleSendPaymentRequest = async (orderId) => {
-  try {
-    const res = await api.post(`/orders/${orderId}/pay`);
-    alert('Payment request sent!');
-    fetchOrders();
-  } catch (err) {
-    console.error(err);
-    alert('Error sending payment request.');
-  }
-};
+  const handleSendPaymentRequest = async (orderId) => {
+    try {
+      const res = await api.post(`/orders/${orderId}/pay`);
+      alert('Payment request sent!');
+      fetchOrders();
+    } catch (err) {
+      console.error(err);
+      alert('Error sending payment request.');
+    }
+  };
 
   const handleStatusChange = async (orderId, newStatus) => {
     try {
-      await api.put(`/orders/${orderId}/status`, { status: newStatus }); // ✅ UPDATED ENDPOINT
+      await api.put(`/orders/${orderId}/status`, { status: newStatus });
       alert('Status updated!');
       fetchOrders();
     } catch (err) {
@@ -58,7 +58,7 @@ const handleSendPaymentRequest = async (orderId) => {
       ) : (
         <div className="overflow-auto rounded shadow-sm border">
           <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-[#F5F5F5]">
+            <thead className="bg-gray-100 text-gray-700">
               <tr>
                 <th className="p-3 text-left text-sm font-semibold">Order ID</th>
                 <th className="p-3 text-left text-sm font-semibold">Customer</th>
@@ -70,36 +70,56 @@ const handleSendPaymentRequest = async (orderId) => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-100">
-              {orders.map((order) => (
-                <tr key={order._id} className="hover:bg-gray-50">
-                  <td className="p-3 text-sm">{order._id.slice(-6).toUpperCase()}</td>
-                  <td className="p-3 text-sm">{order.customer?.username}</td>
-                  <td className="p-3 text-sm">{order.tailor?.username || '—'}</td>
-                  <td className="p-3 text-sm">{order.service?.title} (${order.service?.price})</td>
-                  <td className="p-3 text-sm capitalize">{order.status}</td>
-                  <td className="p-3 text-sm capitalize">{order.paymentStatus}</td>
-                  <td className="p-3 text-sm space-x-2">
-                    {!order.paymentRequestSent && (
-                      <button
-                        onClick={() => handleSendPaymentRequest(order._id)}
-                        className="text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700"
+              {orders.map((order) => {
+                const orderId = order?._id;
+                const email = order?.customer?.email;
+                const amount = order?.service?.price;
+                const serviceName = order?.service?.title;
+
+                return (
+                  <tr key={orderId} className="hover:bg-gray-50">
+                    <td className="p-3 text-sm">{orderId?.slice(-6).toUpperCase()}</td>
+                    <td className="p-3 text-sm">{order.customer?.username}</td>
+                    <td className="p-3 text-sm">{order.tailor?.username || '—'}</td>
+                    <td className="p-3 text-sm">
+                      {serviceName} (${amount})
+                    </td>
+                    <td className="p-3 text-sm capitalize">{order.status}</td>
+                    <td className="p-3 text-sm capitalize">{order.paymentStatus}</td>
+                    <td className="p-3 text-sm space-y-2 flex flex-col items-start">
+                      {!order.paymentRequestSent && (
+                        <button
+                          onClick={() => handleSendPaymentRequest(orderId)}
+                          className="text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700"
+                        >
+                          Request Payment
+                        </button>
+                      )}
+
+                      <select
+                        value={order.status}
+                        onChange={(e) => handleStatusChange(orderId, e.target.value)}
+                        className="text-xs px-2 py-1 border rounded"
                       >
-                        Request Payment
-                      </button>
-                    )}
-                    <select
-                      value={order.status}
-                      onChange={(e) => handleStatusChange(order._id, e.target.value)}
-                      className="text-xs px-2 py-1 border rounded"
-                    >
-                      <option value="pending">Pending</option>
-                      <option value="processing">Processing</option>
-                      <option value="completed">Completed</option>
-                      <option value="cancelled">Cancelled</option>
-                    </select>
-                  </td>
-                </tr>
-              ))}
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                      </select>
+
+                      {/* Render CheckoutButton only when all data is available */}
+                      {orderId && email && amount && serviceName && (
+                        <CheckoutButton
+                          orderId={orderId}
+                          email={email}
+                          amount={amount}
+                          serviceName={serviceName}
+                        />
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

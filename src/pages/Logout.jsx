@@ -12,7 +12,7 @@ const Logout = () => {
 
     // Set a timer to navigate to the login page after a short delay
     const timer = setTimeout(() => {
-      navigate('/login');
+      navigate('/login', { replace: true });
     }, 1500); // 1.5 second delay for a smoother user experience
 
     // Clean up the timer if the component unmounts before the delay finishes

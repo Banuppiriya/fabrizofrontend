@@ -1,11 +1,27 @@
-import React from 'react';
-import { Outlet, Navigate } from 'react-router-dom';
+import React, { useEffect, useRef } from 'react';
+import { Outlet, useNavigate } from 'react-router-dom';
 
 const TailorRoute = ({ isAuthenticated, isTailor }) => {
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+  const navigate = useNavigate();
+  const hasNavigated = useRef(false);
+
+  useEffect(() => {
+    if (hasNavigated.current) return;
+
+    if (!isAuthenticated) {
+      hasNavigated.current = true;
+      navigate('/login', { replace: true });
+    } else if (!isTailor) {
+      hasNavigated.current = true;
+      navigate('/', { replace: true });
+    }
+  }, [isAuthenticated, isTailor, navigate]);
+
+  if (!isAuthenticated || !isTailor) {
+    return <div>Redirecting...</div>;
   }
-  return isTailor ? <Outlet /> : <Navigate to="/" replace />;
+
+  return <Outlet />;
 };
 
-export default TailorRoute; // ✅ Add this line
+export default TailorRoute;

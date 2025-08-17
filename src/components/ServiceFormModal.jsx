@@ -15,7 +15,7 @@ const ServiceFormModal = ({ isOpen, onClose, onSuccess, serviceToEdit }) => {
   const [imageFile, setImageFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const navigate = useNavigate(); // <-- Add navigation hook
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (serviceToEdit) {
@@ -52,14 +52,26 @@ const ServiceFormModal = ({ isOpen, onClose, onSuccess, serviceToEdit }) => {
     setImageFile(e.target.files[0] || null);
   };
 
+  const handleSuccess = () => {
+    onSuccess();
+    navigate('/services', { replace: true });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
+    // Client-side validation for required fields
+    if (!formData.title || !formData.description || !formData.price || Number(formData.price) <= 0) {
+      setError('Name, description, and positive price are required.');
+      setLoading(false);
+      return;
+    }
+
     try {
       const data = new FormData();
-      data.append('title', formData.title);
+      data.append('name', formData.title);         // <-- backend expects "name" not "title"
       data.append('category', formData.category);
       data.append('price', formData.price);
       data.append('description', formData.description);
@@ -80,8 +92,7 @@ const ServiceFormModal = ({ isOpen, onClose, onSuccess, serviceToEdit }) => {
         alert('Service added successfully!');
       }
 
-      onSuccess(); // optional callback
-      // Removed: navigate('/OrderPage'); // Do not redirect after add/edit
+      handleSuccess();
     } catch (err) {
       console.error('Error saving service:', err.response?.data || err);
       setError(err.response?.data?.message || 'Failed to save service. Please check your inputs.');

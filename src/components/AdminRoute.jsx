@@ -1,12 +1,27 @@
-// ✅ AdminRoute.jsx
-import React from 'react';
-import { Outlet, Navigate } from 'react-router-dom';
+import React, { useEffect, useRef } from 'react';
+import { Outlet, useNavigate } from 'react-router-dom';
 
 const AdminRoute = ({ isAuthenticated, isAdmin }) => {
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+  const navigate = useNavigate();
+  const hasNavigated = useRef(false);
+
+  useEffect(() => {
+    if (hasNavigated.current) return;
+
+    if (!isAuthenticated) {
+      hasNavigated.current = true;
+      navigate('/login', { replace: true });
+    } else if (!isAdmin) {
+      hasNavigated.current = true;
+      navigate('/', { replace: true });
+    }
+  }, [isAuthenticated, isAdmin, navigate]);
+
+  if (!isAuthenticated || !isAdmin) {
+    return <div>Redirecting...</div>;
   }
-  return isAdmin ? <Outlet /> : <Navigate to="/" replace />;
+
+  return <Outlet />;
 };
 
-export default AdminRoute; // ✅ Default export
+export default AdminRoute;

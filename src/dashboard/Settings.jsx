@@ -3,8 +3,8 @@ import theme from '../theme'; // Corrected: Removed curly braces
 
 const Settings = () => {
   const [formData, setFormData] = useState({
-    username: 'johndoe',
-    email: 'john@example.com',
+    username: '',
+    email: '',
     currentPassword: '',
     newPassword: '',
     confirmNewPassword: '',

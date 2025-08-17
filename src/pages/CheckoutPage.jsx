@@ -1,36 +1,66 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CheckoutButton from '../components/CheckoutButton';
 
 const CheckoutPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const order = location.state?.order;
+  const [order, setOrder] = useState(null);
+
+  useEffect(() => {
+    const stateOrder = location.state?.order;
+
+    if (stateOrder) {
+      console.log("✅ Received order from navigation:", stateOrder);
+      setOrder(stateOrder);
+      localStorage.setItem('checkoutOrder', JSON.stringify(stateOrder));
+    } else {
+      const saved = localStorage.getItem('checkoutOrder');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        console.log("🕵️ Fallback to saved order:", parsed);
+        setOrder(parsed);
+      } else {
+        alert('No order details found. Please place an order first.');
+        navigate('/order');
+      }
+    }
+  }, [location.state, navigate]);
 
   if (!order) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
-        <p className="text-red-600 font-bold">No order details found. Please place an order first.</p>
-        <button onClick={() => navigate('/order')} className="mt-4 px-4 py-2 bg-blue-600 text-white rounded">Go to Order Page</button>
-      </div>
-    );
+    return <div className="text-center mt-10">Loading checkout...</div>;
   }
 
+  const orderId = order._id;
+  const email = order.customerEmail;
+  const amount = order.totalAmount;
+  const serviceName = order.serviceTitle || order.service?.title || 'Service';
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-[#F2E1C1]">
-      <h2 className="text-2xl font-bold mb-6 text-[#1C1F43]">Complete Your Payment</h2>
-      <div className="bg-white shadow-md rounded-lg p-8 w-full max-w-md">
-        <p className="mb-2 font-semibold">Order ID: <span className="font-mono">{order._id}</span></p>
-        <p className="mb-2">Service: <span className="font-semibold">{order.service?.title}</span></p>
-        <p className="mb-2">Amount: <span className="font-semibold">{order.totalPrice}</span></p>
-        <p className="mb-6">Email: <span className="font-mono">{order.customerEmail}</span></p>
-        <CheckoutButton 
-          orderId={order._id}
-          email={order.customerEmail}
-          amount={order.totalPrice}
-          serviceName={order.service?.title}
-        />
+    <div className="min-h-screen flex flex-col bg-gray-100">
+      <div className="flex-grow flex items-center justify-center">
+        <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl p-8">
+          <h1 className="text-4xl font-bold text-center mb-8 text-indigo-700">Checkout</h1>
+          <div className="space-y-4 text-gray-800 text-lg">
+            <p><strong>Order ID:</strong> {orderId}</p>
+            <p><strong>Service:</strong> {serviceName}</p>
+            <p><strong>Amount:</strong> LKR {amount?.toLocaleString()}</p>
+            <p><strong>Customer Email:</strong> {email}</p>
+          </div>
+          <div className="mt-8 flex justify-center">
+            <CheckoutButton
+              orderId={orderId}
+              email={email}
+              amount={amount}
+              serviceName={serviceName}
+            />
+          </div>
+        </div>
       </div>
+
+      <footer className="bg-gray-800 text-white text-center py-4 mt-auto">
+        &copy; {new Date().getFullYear()} Your Company Name. All rights reserved.
+      </footer>
     </div>
   );
 };
